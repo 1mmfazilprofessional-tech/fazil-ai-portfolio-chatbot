@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090909" />
+    <title>Fazil AI | Personal Portfolio Assistant</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="background-glow"></div>
+    <header class="navbar">
+      <div class="brand">
+        <span class="brand-icon">F</span>
+        <span>FAZIL<span class="red">AI</span></span>
+      </div>
+      <div class="nav-status">
+        <span class="status-dot"></span>
+        AI ASSISTANT
+      </div>
+    </header>
+    <main class="main-container">
+      <section class="welcome-section">
+        <div class="eyebrow">
+          <span class="status-dot"></span>
+          PERSONAL AI ASSISTANT
+        </div>
+        <h1>Meet <span class="gradient-text">Fazil AI.</span></h1>
+        <p class="subtitle">
+          Curious about my journey, skills or projects? Ask my AI assistant
+          anything.
+        </p>
+      </section>
+      <section class="chat-container">
+        <div class="chat-header">
+          <div class="bot-avatar">F</div>
+          <div class="bot-info">
+            <h3>Fazil AI Assistant</h3>
+            <p><span class="status-dot"></span> Online and ready</p>
+          </div>
+          <button id="clearChat" class="clear-button">Clear chat</button>
+        </div>
+        <div id="chatMessages" class="chat-messages">
+          <div class="message bot-message">
+            <div class="message-avatar">F</div>
+            <div class="message-content">
+              <span class="message-name">FAZIL AI</span>
+              <p>
+                Hey there! 👋 I'm Fazil AI. I can tell you about Mohamed Fazil's
+                education, technical skills, projects and development journey.
+                What would you like to know?
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="suggestions">
+          <button class="suggestion">Tell me about Fazil</button>
+          <button class="suggestion">What are his skills?</button>
+          <button class="suggestion">Show his projects</button>
+        </div>
+        <form id="chatForm" class="chat-input-area">
+          <input
+            type="text"
+            id="userInput"
+            placeholder="Ask me anything about Fazil..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" id="sendButton">➤</button>
+        </form>
+        <p class="footer-note">POWERED BY FAZIL AI · BUILT BY MOHAMED FAZIL</p>
+      </section>
+    </main>
+    <script type="module" src="script.js"></script>
+  </body>
+</html>
