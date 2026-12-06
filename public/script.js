@@ -1,7 +1,12 @@
-import { marked } from "https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.esm.js";
-import DOMPurify from "https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.es.mjs";
 
-marked.setOptions({ gfm: true, breaks: true });
+const markdownParser = window.marked;
+const htmlSanitizer = window.DOMPurify;
+
+if (!markdownParser || !htmlSanitizer) {
+  throw new Error('Fazil AI could not load its secure Markdown libraries. Please refresh the page.');
+}
+
+markdownParser.setOptions({ gfm: true, breaks: true });
 
 const chatForm = document.getElementById("chatForm");
 const userInput = document.getElementById("userInput");
@@ -19,7 +24,7 @@ What would you like to know?
 `;
 
 function renderMarkdown(target, markdown) {
-  target.innerHTML = DOMPurify.sanitize(marked.parse(markdown || ""));
+  target.innerHTML = htmlSanitizer.sanitize(markdownParser.parse(markdown || ""));
 }
 
 function addMessage(message, sender) {
