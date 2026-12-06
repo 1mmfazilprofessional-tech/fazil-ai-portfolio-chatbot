@@ -8,6 +8,7 @@ const userInput = document.getElementById("userInput");
 const chatMessages = document.getElementById("chatMessages");
 const clearChat = document.getElementById("clearChat");
 const sendButton = document.getElementById("sendButton");
+const STORAGE_KEY = "fazil-ai-chat-v1";
 
 const welcomeMessage = `
 Hey there! 👋 I'm Fazil AI.
@@ -46,6 +47,7 @@ function addMessage(message, sender) {
   content.appendChild(messageBody);
   messageDiv.appendChild(content);
   chatMessages.appendChild(messageDiv);
+  saveConversation();
   chatMessages.scrollTop = chatMessages.scrollHeight;
   return messageDiv;
 }
@@ -118,6 +120,36 @@ async function sendMessage(rawMessage) {
   }
 }
 
+
+function saveConversation() {
+  try {
+    const messages = [...chatMessages.querySelectorAll(".message:not(#typingIndicator)")].map((item) => ({
+      sender: item.classList.contains("user-message") ? "user" : "bot",
+      text: item.querySelector(".markdown-content")?.textContent || item.querySelector(".message-content p")?.textContent || ""
+    }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-60)));
+  } catch (error) {
+    console.warn("Could not save this chat on this device:", error);
+  }
+}
+
+function restoreConversation() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (Array.isArray(saved) && saved.length) {
+      saved.slice(-60).forEach((item) => {
+        if (item && typeof item.text === "string" && ["user", "bot"].includes(item.sender)) {
+          addMessage(item.text, item.sender);
+        }
+      });
+      return;
+    }
+  } catch (error) {
+    console.warn("Could not restore the previous chat:", error);
+  }
+  addMessage(welcomeMessage, "bot");
+}
+
 chatForm.addEventListener("submit", (event) => {
   event.preventDefault();
   sendMessage(userInput.value);
@@ -129,6 +161,7 @@ document.querySelectorAll(".suggestion").forEach((button) => {
 
 clearChat.addEventListener("click", () => {
   chatMessages.innerHTML = "";
+  try { localStorage.removeItem(STORAGE_KEY); } catch (error) { console.warn("Could not clear saved chat:", error); }
   addMessage(welcomeMessage, "bot");
   userInput.focus();
 });
@@ -140,4 +173,4 @@ userInput.addEventListener("keydown", (event) => {
   }
 });
 
-addMessage(welcomeMessage, "bot");
+restoreConversation();
