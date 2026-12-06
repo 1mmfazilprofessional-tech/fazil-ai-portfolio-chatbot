@@ -1,0 +1,143 @@
+import { marked } from "https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.esm.js";
+import DOMPurify from "https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.es.mjs";
+
+marked.setOptions({ gfm: true, breaks: true });
+
+const chatForm = document.getElementById("chatForm");
+const userInput = document.getElementById("userInput");
+const chatMessages = document.getElementById("chatMessages");
+const clearChat = document.getElementById("clearChat");
+const sendButton = document.getElementById("sendButton");
+
+const welcomeMessage = `
+Hey there! 👋 I'm Fazil AI.
+
+I can tell you about **Mohamed Fazil's** education, technical skills, projects and development journey.
+
+What would you like to know?
+`;
+
+function renderMarkdown(target, markdown) {
+  target.innerHTML = DOMPurify.sanitize(marked.parse(markdown || ""));
+}
+
+function addMessage(message, sender) {
+  const messageDiv = document.createElement("div");
+  messageDiv.className = `message ${sender}-message`;
+
+  const content = document.createElement("div");
+  content.className = "message-content";
+
+  if (sender === "bot") {
+    const avatar = document.createElement("div");
+    avatar.className = "message-avatar";
+    avatar.textContent = "F";
+    messageDiv.appendChild(avatar);
+
+    const name = document.createElement("span");
+    name.className = "message-name";
+    name.textContent = "FAZIL AI";
+    content.appendChild(name);
+  }
+
+  const messageBody = document.createElement("div");
+  messageBody.className = "markdown-content";
+  renderMarkdown(messageBody, message);
+  content.appendChild(messageBody);
+  messageDiv.appendChild(content);
+  chatMessages.appendChild(messageDiv);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return messageDiv;
+}
+
+function showTyping() {
+  const typing = document.createElement("div");
+  typing.className = "message bot-message";
+  typing.id = "typingIndicator";
+
+  const avatar = document.createElement("div");
+  avatar.className = "message-avatar";
+  avatar.textContent = "F";
+
+  const content = document.createElement("div");
+  content.className = "message-content";
+
+  const name = document.createElement("span");
+  name.className = "message-name";
+  name.textContent = "FAZIL AI";
+
+  const paragraph = document.createElement("p");
+  paragraph.className = "typing-text";
+  paragraph.textContent = "Thinking…";
+
+  content.append(name, paragraph);
+  typing.append(avatar, content);
+  chatMessages.appendChild(typing);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+async function sendMessage(rawMessage) {
+  const message = rawMessage.trim();
+  if (!message || sendButton.disabled) return;
+
+  addMessage(message, "user");
+  userInput.value = "";
+  showTyping();
+  sendButton.disabled = true;
+  userInput.disabled = true;
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+    });
+
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("The server returned an unreadable response.");
+    }
+
+    if (!response.ok || data.success !== true || typeof data.reply !== "string") {
+      throw new Error(data.reply || "The request could not be completed.");
+    }
+
+    document.getElementById("typingIndicator")?.remove();
+    addMessage(data.reply, "bot");
+  } catch (error) {
+    console.error("FAZIL AI CHAT ERROR:", error);
+    document.getElementById("typingIndicator")?.remove();
+    addMessage(error.message || "I couldn't connect just now. Please try again.", "bot");
+  } finally {
+    document.getElementById("typingIndicator")?.remove();
+    sendButton.disabled = false;
+    userInput.disabled = false;
+    userInput.focus();
+  }
+}
+
+chatForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  sendMessage(userInput.value);
+});
+
+document.querySelectorAll(".suggestion").forEach((button) => {
+  button.addEventListener("click", () => sendMessage(button.textContent));
+});
+
+clearChat.addEventListener("click", () => {
+  chatMessages.innerHTML = "";
+  addMessage(welcomeMessage, "bot");
+  userInput.focus();
+});
+
+userInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    chatForm.requestSubmit();
+  }
+});
+
+addMessage(welcomeMessage, "bot");
